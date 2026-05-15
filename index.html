@@ -115,11 +115,11 @@
     const advice = document.getElementById('advice-box');
 
     const risks = [
-        { min: -1, name: "ほぼ安全", color: "#3498db", icon: "😌", text: "適切な水分補給を行ってください。" },
-        { min: 21, name: "注意", color: "#2ecc71", icon: "💧", text: "定期的に水分補給し、体調の変化に注意しましょう。" },
-        { min: 25, name: "警戒", color: "#f1c40f", icon: "⚠️", text: "積極的な休憩と水分・塩分補給が必要です。" },
-        { min: 28, name: "厳重警戒", color: "#e67e22", icon: "😫", text: "激しい作業は避け、頻繁に休憩を取ってください。" },
-        { min: 31, name: "危険", color: "#e74c3c", icon: "🚨", text: "原則作業中止。直ちに涼しい場所へ移動してください。" }
+ 　　　　　　　　 { min: -1, name: "ほぼ安全", vnName: "Hầu như an toàn", color: "#3498db", icon: "😌", text: "適切な水分補給を行ってください。", vnText: "Hãy bổ sung đủ nước cho cơ thể." },
+ 　　　　　　　　 { min: 21, name: "注意", vnName: "Chú ý", color: "#2ecc71", icon: "💧",  text: "定期的に水分補給し、体調の変化に注意しましょう。", vnText: "Hãy uống nước định kỳ và chú ý đến sự thay đổi của cơ thể." },
+ 　　　　　　　　 { min: 25, name: "警戒", vnName: "Cảnh báo", color: "#f1c40f", icon: "⚠️", text: "積極的な休憩と水分・塩分補給が必要です。", vnText: "Cần chủ động nghỉ ngơi, bổ sung nước và muối." },
+            　　  { min: 28, name: "厳重警戒", vnName: "Cảnh báo nghiêm ngặt", color: "#e67e22", icon: "😫", text: "激しい作業は避け、頻繁に休憩を取ってください。", vnText: "Tránh làm việc nặng và hãy nghỉ ngơi thường xuyên." },
+                  { min: 31, name: "危険", vnName: "Nguy hiểm", color: "#e74c3c", icon: "🚨", text: "原則作業中止。直ちに涼しい場所へ移動してください。", vnText: "Về nguyên tắc phải ngừng làm việc. Hãy di chuyển đến nơi mát mẻ ngay lập tức." }
     ];
 
     function update() {

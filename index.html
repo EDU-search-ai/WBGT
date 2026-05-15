@@ -3,36 +3,169 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Website</title>
+    <title>工場内 WBGT 判定シミュレーター</title>
     <style>
-        body {
-            font-family: Arial, sans-serif;
-            max-width: 800px;
-            margin: 0 auto;
-            padding: 20px;
-            line-height: 1.6;
+        :root {
+            --color-safe: #3498db;
+            --color-caution: #2ecc71;
+            --color-warning: #f1c40f;
+            --color-severe: #e67e22;
+            --color-danger: #e74c3c;
         }
-        h1 {
-            color: #333;
-            border-bottom: 2px solid #ccc;
-            padding-bottom: 10px;
+
+        body { font-family: "Helvetica Neue", Arial, sans-serif; background-color: #f0f3f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 10px; }
+        .simulator-container { background: white; padding: 25px; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); width: 100%; max-width: 420px; text-align: center; }
+        
+        h2 { color: #2c3e50; font-size: 1.3rem; margin-bottom: 20px; }
+
+        /* 丸いデザインのメインインジケーター */
+        .circle-gauge {
+            width: 200px;
+            height: 200px;
+            margin: 0 auto 20px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border: 12px solid #e2e8f0; /* 背景の輪 */
+            transition: border-color 0.4s ease;
+            position: relative;
+            background: #fff;
         }
-        .section {
-            margin: 20px 0;
+
+        .icon-display { font-size: 3rem; margin-bottom: 5px; }
+        .wbgt-val-large { font-size: 3rem; font-weight: 900; line-height: 1; color: #2c3e50; }
+        .wbgt-unit { font-size: 1rem; font-weight: bold; color: #7f8c8d; }
+        .risk-label-badge { 
+            position: absolute; bottom: -15px; 
+            padding: 5px 15px; border-radius: 20px; 
+            color: white; font-weight: bold; font-size: 1rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
         }
+
+        /* 入力エリア */
+        .input-area { background: #f8fafc; border-radius: 15px; padding: 20px; margin: 25px 0; }
+        .input-group { margin-bottom: 20px; text-align: left; }
+        label { display: flex; justify-content: space-between; font-weight: bold; color: #4a5568; margin-bottom: 10px; }
+        .val-text { color: #007bff; font-size: 1.1rem; }
+        
+        input[type="range"] { width: 100%; cursor: pointer; }
+
+        /* アドバイス表示 */
+        .advice-box { 
+            font-size: 0.9rem; line-height: 1.5; color: #555; 
+            min-height: 60px; padding: 10px; border-left: 4px solid #ddd;
+            background: #fdfdfd; margin-bottom: 20px; text-align: left;
+        }
+
+        /* リセットボタン */
+        .reset-btn {
+            background-color: #95a5a6; color: white; border: none;
+            padding: 10px 30px; border-radius: 8px; font-size: 0.9rem;
+            font-weight: bold; cursor: pointer; transition: background 0.2s;
+            width: 100%;
+        }
+        .reset-btn:hover { background-color: #7f8c8d; }
     </style>
 </head>
 <body>
-    <h1>Welcome to My Website</h1>
+
+<div class="simulator-container">
+    <h2>WBGT 判定モニター</h2>
     
-    <div class="section">
-        <h2>About</h2>
-        <p>こちらにサイトの説明を記載してください。</p>
+    <!-- 丸いデザインの表示部 -->
+    <div id="circle-gauge" class="circle-gauge">
+        <div id="icon-display" class="icon-display">😌</div>
+        <div>
+            <span id="wbgt-val" class="wbgt-val-large">--.-</span>
+            <span class="wbgt-unit">°C</span>
+        </div>
+        <div id="risk-badge" class="risk-label-badge">判定中</div>
     </div>
 
-    <div class="section">
-        <h2>Contact</h2>
-        <p>連絡先情報があれば記載してください。</p>
+    <div class="input-area">
+        <div class="input-group">
+            <label>気温：<span id="temp-txt" class="val-text">30.0 °C</span></label>
+            <input type="range" id="temp" min="20" max="45" step="0.1" value="30">
+        </div>
+
+        <div class="input-group">
+            <label>湿度：<span id="rh-txt" class="val-text">60 %</span></label>
+            <input type="range" id="rh" min="0" max="100" step="1" value="60">
+        </div>
     </div>
+
+    <div id="advice-box" class="advice-box">
+        数値を入力して判定を開始してください。
+    </div>
+
+    <button class="reset-btn" onclick="resetForm()">設定をリセット</button>
+</div>
+
+<script>
+    const tempIn = document.getElementById('temp');
+    const rhIn = document.getElementById('rh');
+    const tempTxt = document.getElementById('temp-txt');
+    const rhTxt = document.getElementById('rh-txt');
+    const wbgtVal = document.getElementById('wbgt-val');
+    const circle = document.getElementById('circle-gauge');
+    const badge = document.getElementById('risk-badge');
+    const icon = document.getElementById('icon-display');
+    const advice = document.getElementById('advice-box');
+
+    const risks = [
+        { min: -1, name: "ほぼ安全", color: "#3498db", icon: "😌", text: "適切な水分補給を行ってください。" },
+        { min: 21, name: "注意", color: "#2ecc71", icon: "💧", text: "定期的に水分補給し、体調の変化に注意しましょう。" },
+        { min: 25, name: "警戒", color: "#f1c40f", icon: "⚠️", text: "積極的な休憩と水分・塩分補給が必要です。" },
+        { min: 28, name: "厳重警戒", color: "#e67e22", icon: "😫", text: "激しい作業は避け、頻繁に休憩を取ってください。" },
+        { min: 31, name: "危険", color: "#e74c3c", icon: "🚨", text: "原則作業中止。直ちに涼しい場所へ移動してください。" }
+    ];
+
+    function update() {
+        const T = parseFloat(tempIn.value);
+        const RH = parseFloat(rhIn.value);
+        
+        tempTxt.innerText = T.toFixed(1) + " °C";
+        rhTxt.innerText = RH + " %";
+
+        // 湿球温度の算出 (Stull's Formula)
+        const Tw = T * Math.atan(0.151977 * Math.pow(RH + 8.313596, 0.5)) 
+                 + Math.atan(T + RH) - Math.atan(RH - 1.676331) 
+                 + 0.00391838 * Math.pow(RH, 1.5) * Math.atan(0.023101 * RH) 
+                 - 4.686035;
+
+        const wbgt = (0.7 * Tw) + (0.3 * T);
+        wbgtVal.innerText = wbgt.toFixed(1);
+
+        // リスク判定
+        let current = risks[0];
+        for (let r of risks) {
+            if (wbgt >= r.min) current = r;
+        }
+
+        // ビジュアル更新
+        circle.style.borderColor = current.color;
+        badge.style.backgroundColor = current.color;
+        badge.innerText = current.name;
+        icon.innerText = current.icon;
+        advice.innerText = current.text;
+        advice.style.borderLeftColor = current.color;
+    }
+
+    function resetForm() {
+        tempIn.value = 30;
+        rhIn.value = 60;
+        update();
+    }
+
+    tempIn.addEventListener('input', update);
+    rhIn.addEventListener('input', update);
+    
+    // 初回実行
+    update();
+</script>
+
 </body>
 </html>
+

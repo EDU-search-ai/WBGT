@@ -13,8 +13,13 @@
             --color-danger: #e74c3c;
         }
 
-        body { font-family: "Helvetica Neue", Arial, sans-serif; background-color: #f0f3f5; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 10px; }
-        .simulator-container { background: white; padding: 25px; border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); width: 100%; max-width: 420px; text-align: center; }
+        body { font-family: "Helvetica Neue", Arial, sans-serif; 
+background-color: #f0f3f5; display: flex; justify-content: center; 
+align-items: center; min-height: 100vh; margin: 0; padding: 10px; }
+
+        .simulator-container { background: white; padding: 25px; 
+border-radius: 20px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); width: 
+100%; max-width: 420px; text-align: center; }
         
         h2 { color: #2c3e50; font-size: 1.3rem; margin-bottom: 20px; }
 
@@ -22,7 +27,7 @@
         .circle-gauge {
             width: 200px;
             height: 200px;
-            margin: 0 auto 20px;
+            margin: 0 auto 25px; /* 下のマージンを少し広げました */
             border-radius: 50%;
             display: flex;
             flex-direction: column;
@@ -34,14 +39,25 @@
             background: #fff;
         }
 
-        .icon-display { font-size: 3rem; margin-bottom: 5px; }
+        .icon-display { font-size: 2.8rem; margin-bottom: 2px; }
         .wbgt-val-large { font-size: 3rem; font-weight: 900; line-height: 1; color: #2c3e50; }
         .wbgt-unit { font-size: 1rem; font-weight: bold; color: #7f8c8d; }
+        
+        /* 判定バッジ（ベトナム語併記のため高さを自動調整） */
         .risk-label-badge { 
-            position: absolute; bottom: -15px; 
-            padding: 5px 15px; border-radius: 20px; 
-            color: white; font-weight: bold; font-size: 1rem;
+            position: absolute; bottom: -22px; 
+            padding: 6px 16px; border-radius: 15px; 
+            color: white; font-weight: bold; font-size: 0.95rem;
             box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            line-height: 1.2;
+            min-width: 120px;
+        }
+        .risk-label-badge small {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: normal;
+            opacity: 0.9;
+            margin-top: 2px;
         }
 
         /* 入力エリア */
@@ -54,9 +70,17 @@
 
         /* アドバイス表示 */
         .advice-box { 
-            font-size: 0.9rem; line-height: 1.5; color: #555; 
-            min-height: 60px; padding: 10px; border-left: 4px solid #ddd;
+            font-size: 0.9rem; line-height: 1.5; color: #333; 
+            min-height: 70px; padding: 12px; border-left: 4px solid #ddd;
             background: #fdfdfd; margin-bottom: 20px; text-align: left;
+        }
+        .advice-vn {
+            display: block;
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 6px;
+            border-top: 1px dashed #eee;
+            padding-top: 4px;
         }
 
         /* リセットボタン */
@@ -72,11 +96,11 @@
 <body>
 
 <div class="simulator-container">
-    <h2>WBGT 判定モニター</h2>
+    <h2>WBGT 判定モニター<br><span style="font-size: 0.8rem; color: #7f8c8d; font-weight: normal;">Màn hình đánh giá WBGT</span></h2>
     
     <!-- 丸いデザインの表示部 -->
     <div id="circle-gauge" class="circle-gauge">
-        <div id="icon-display" class="icon-display">😌</div>
+        <div id="icon-display" class="icon-display"></div>
         <div>
             <span id="wbgt-val" class="wbgt-val-large">--.-</span>
             <span class="wbgt-unit">°C</span>
@@ -86,12 +110,12 @@
 
     <div class="input-area">
         <div class="input-group">
-            <label>気温：<span id="temp-txt" class="val-text">30.0 °C</span></label>
+            <label><span>気温 <small style="font-weight:normal; color:#7f8c8d;">(Nhiệt độ)</small></span><span id="temp-txt" class="val-text">30.0 °C</span></label>
             <input type="range" id="temp" min="20" max="45" step="0.1" value="30">
         </div>
 
         <div class="input-group">
-            <label>湿度：<span id="rh-txt" class="val-text">60 %</span></label>
+            <label><span>湿度 <small style="font-weight:normal; color:#7f8c8d;">(Độ ẩm)</small></span><span id="rh-txt" class="val-text">60 %</span></label>
             <input type="range" id="rh" min="0" max="100" step="1" value="60">
         </div>
     </div>
@@ -100,7 +124,7 @@
         数値を入力して判定を開始してください。
     </div>
 
-    <button class="reset-btn" onclick="resetForm()">設定をリセット</button>
+    <button class="reset-btn" onclick="resetForm()">設定をリセット / Đặt lại</button>
 </div>
 
 <script>
@@ -114,53 +138,54 @@
     const icon = document.getElementById('icon-display');
     const advice = document.getElementById('advice-box');
 
+    // 翻訳データとアイコンを統合
     const risks = [
-  { 
-    min: -1, 
-    name: "ほぼ安全", 
-    vnName: "Hầu như an toàn",
-    color: "#3498db", 
-    icon: "😌", 
-    text: "適切な水分補給を行ってください。",
-    vnText: "Hãy bổ sung đủ nước cho cơ thể."
-  },
-  { 
-    min: 21, 
-    name: "注意", 
-    vnName: "Chú ý",
-    color: "#2ecc71", 
-    icon: "💧", 
-    text: "定期的に水分補給し、体調の変化に注意しましょう。",
-    vnText: "Hãy uống nước định kỳ và chú ý đến sự thay đổi của cơ thể."
-  },
-  { 
-    min: 25, 
-    name: "警戒", 
-    vnName: "Cảnh báo",
-    color: "#f1c40f", 
-    icon: "⚠️", 
-    text: "積極的な休憩と水分・塩分補給が必要です。",
-    vnText: "Cần chủ động nghỉ ngơi, bổ sung nước và muối."
-  },
-  { 
-    min: 28, 
-    name: "厳重警戒", 
-    vnName: "Cảnh báo nghiêm ngặt",
-    color: "#e67e22", 
-    icon: "😫", 
-    text: "激しい作業は避け、頻繁に休憩を取ってください。",
-    vnText: "Tránh làm việc nặng và hãy nghỉ ngơi thường xuyên."
-  },
-  { 
-    min: 31, 
-    name: "危険", 
-    vnName: "Nguy hiểm",
-    color: "#e74c3c", 
-    icon: "🚨", 
-    text: "原則作業中止。直ちに涼しい場所へ移動してください。",
-    vnText: "Về nguyên tắc phải ngừng làm việc. Hãy di chuyển đến nơi mát mẻ ngay lập tức."
-  }
-];
+        { 
+            min: -1, 
+            name: "ほぼ安全", 
+            vnName: "Hầu như an toàn", 
+            color: "#3498db", 
+            icon: "😌", 
+            text: "適切な水分補給を行ってください。", 
+            vnText: "Hãy bổ sung đủ nước cho cơ thể." 
+        },
+        { 
+            min: 21, 
+            name: "注意", 
+            vnName: "Chú ý", 
+            color: "#2ecc71", 
+            icon: "💧", 
+            text: "定期的に水分補給し、体調の変化に注意しましょう。", 
+            vnText: "Hãy uống nước định kỳ và chú ý đến sự thay đổi của cơ thể." 
+        },
+        { 
+            min: 25, 
+            name: "警戒", 
+            vnName: "Cảnh báo", 
+            color: "#f1c40f", 
+            icon: "⚠️", 
+            text: "積極的な休憩と水分・塩分補給が必要です。", 
+            vnText: "Cần chủ động nghỉ ngơi, bổ sung nước và muối." 
+        },
+        { 
+            min: 28, 
+            name: "厳重警戒", 
+            vnName: "Cảnh báo nghiêm ngặt", 
+            color: "#e67e22", 
+            icon: "😫", 
+            text: "激しい作業は避け、頻繁に休憩を取ってください。", 
+            vnText: "Tránh làm việc nặng và hãy nghỉ ngơi thường xuyên." 
+        },
+        { 
+            min: 31, 
+            name: "危険", 
+            vnName: "Nguy hiểm", 
+            color: "#e74c3c", 
+            icon: "🚨", 
+            text: "原則作業中止。直ちに涼しい場所へ移動してください。", 
+            vnText: "Về nguyên tắc phải ngừng làm việc. Hãy di chuyển đến nơi mát mẻ ngay lập tức." 
+        }
+    ];
 
     function update() {
         const T = parseFloat(tempIn.value);
@@ -187,9 +212,14 @@
         // ビジュアル更新
         circle.style.borderColor = current.color;
         badge.style.backgroundColor = current.color;
-        badge.innerText = current.name;
+        
+        // HTML（innerHTML）を使って日本語とベトナム語を2行で代入
+        badge.innerHTML = `${current.name}<small>${current.vnName}</small>`;
+        
         icon.innerText = current.icon;
-        advice.innerText = current.text;
+        
+        // アドバイスボックスにベトナム語のレイアウト用クラスを適用して代入
+        advice.innerHTML = `${current.text}<span class="advice-vn">${current.vnText}</span>`;
         advice.style.borderLeftColor = current.color;
     }
 
@@ -208,4 +238,3 @@
 
 </body>
 </html>
-
